@@ -6,9 +6,13 @@ import logger from "./helpers/logger.js";
 
 dotenv.config();
 
+// Hosted databases (Render) need SSL. A local or staging Postgres without SSL
+// can turn it off with DATABASE_SSL=false.
+const useSsl = process.env.DATABASE_SSL !== "false";
+
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
-  ssl: { rejectUnauthorized: false },
+  ssl: useSsl ? { rejectUnauthorized: false } : false,
   connectionTimeoutMillis: 60000,
   idleTimeoutMillis: 20000,
   max: 10,

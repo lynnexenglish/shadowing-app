@@ -104,7 +104,10 @@
     "ratingsFeedbackSubmit": "피드백 제출",
     "ratingsFeedbackSubmitting": "제출 중...",
     "ratingsFeedbackSubmittedOn": "제출일: {date}",
-    "shareEarn": "공유하고 적립"
+    "shareEarn": "공유하고 적립",
+    "myCourses": "내 코스",
+    "showAllLessons": "전체 레슨 보기",
+    "courseLessonsDone": "레슨 {total}개 중 {done}개 완료"
   },
   "referrals": {
     "programName": "Shadowspeak 공유하고 적립",
@@ -346,7 +349,66 @@
     "addPracticeWord": "학생이 연습할 단어를 추가하세요...",
     "noPracticeWords": "아직 연습 단어가 없습니다",
     "wordAdded": "단어가 추가되었습니다",
-    "wordExists": "이미 존재하는 단어입니다"
+    "wordExists": "이미 존재하는 단어입니다",
+    "courseForm": {
+      "coverTitle": "커버 이미지",
+      "coverAlt": "코스 커버 이미지",
+      "noCover": "아직 커버 이미지가 없습니다",
+      "uploadCover": "커버 이미지 업로드",
+      "changeCover": "이미지 변경",
+      "removeCover": "삭제",
+      "coverHint": "1280 × 720 px, JPG·PNG·WebP, 5MB 미만. 저장을 누르면 업로드됩니다.",
+      "packageTitle": "구성",
+      "packageCourse": "코스 (여러 레슨)",
+      "packageModule": "모듈 (단일 레슨)",
+      "packageCourseHint": "정한 순서대로 묶은 레슨 모음입니다.",
+      "packageModuleHint": "레슨 하나를 따로 판매하거나 배정합니다.",
+      "contentTypeTitle": "콘텐츠 유형",
+      "contentOneOnOne": "1:1 수업",
+      "contentSelfPaced": "자기주도 코스",
+      "contentOneOnOneHint": "지금처럼 선생님이 녹음을 확인하고 레슨을 완료 처리합니다.",
+      "contentSelfPacedHint": "학생이 레슨을 하나씩 스스로 진행합니다.",
+      "visibilityTitle": "공개 설정",
+      "visibilityPublished": "공개",
+      "visibilityPrivate": "비공개",
+      "visibilityPublishedHint": "웹사이트에 코스 페이지와 함께 표시됩니다. 학생 배정은 지금처럼 하면 됩니다.",
+      "visibilityPrivateHint": "웹사이트에 표시되지 않습니다. 배정된 학생만 볼 수 있습니다.",
+      "pricingTitle": "가격",
+      "priceUsd": "가격 (USD)",
+      "priceKrw": "가격 (KRW)",
+      "pricingHint": "PayPal 지금 구매 버튼은 USD 가격으로 결제됩니다. KRW 가격은 학생에게 함께 표시됩니다. 가격이 없으면 비워 두세요.",
+      "discountToggle": "할인",
+      "discountPriceUsd": "할인 가격 (USD)",
+      "discountPriceKrw": "할인 가격 (KRW)",
+      "discountStarts": "시작",
+      "discountEnds": "종료",
+      "discountHint": "시간은 선생님의 시간대 기준입니다. 시작을 비우면 바로 시작됩니다. 종료 시간을 정하면 카운트다운이 표시되고 할인이 자동으로 끝납니다.",
+      "settingsTitle": "코스 설정",
+      "editSettings": "설정 편집",
+      "viewPublicPage": "코스 페이지 보기",
+      "badgePublished": "공개",
+      "badgePrivate": "비공개",
+      "badgeOneOnOne": "1:1 수업",
+      "badgeSelfPaced": "자기주도",
+      "badgeModule": "모듈",
+      "noPrice": "가격 미설정",
+      "saleEnds": "할인 종료: {date}",
+      "freePreview": "무료 미리보기",
+      "freePreviewHint": "공개 코스 페이지에서 누구나 볼 수 있게 할 레슨은 무료 미리보기를 켜세요.",
+      "moduleOneLessonHint": "모듈에는 레슨을 하나만 넣을 수 있습니다.",
+      "errors": {
+        "nameRequired": "코스 이름을 입력해 주세요.",
+        "invalidPrice": "가격은 0 이상의 숫자여야 합니다.",
+        "krwWholeNumber": "KRW 가격은 정수여야 합니다.",
+        "discountNeedsAmount": "할인 가격을 입력하거나 할인을 끄세요.",
+        "discountNeedsPrice": "할인하는 통화의 정가를 먼저 입력하세요.",
+        "discountNotLower": "할인 가격은 정가보다 낮아야 합니다.",
+        "discountEndBeforeStart": "할인 종료 시간은 시작 시간 이후여야 합니다.",
+        "coverType": "JPG, PNG 또는 WebP 이미지를 선택해 주세요.",
+        "coverSize": "커버 이미지는 5MB 미만이어야 합니다.",
+        "saveFailed": "코스를 저장하지 못했습니다. 다시 시도해 주세요."
+      }
+    }
   },
   "lesson": {
     "title": "제목",
@@ -860,6 +922,18 @@
         "progressText": "단순히 들은 것을 따라 하는 것이 아닙니다. 원어민이 어떻게 소통하는지 이해하고, 귀를 훈련하고, 전달력을 높이며, 자연스러운 영어를 나의 대화에서 직접 활용하는 과정입니다.",
         "slogan": "목적 있는 섀도잉. 자신감 있는 말하기. 자연스러운 소통.",
         "ctaText": "Lynnex English에서 Lyn과의 1:1 온라인 코칭을 예약하세요!"
+      },
+      "dynamic": {
+        "viewCourse": "코스 보기",
+        "typeOneOnOne": "1:1 수업",
+        "typeSelfPaced": "자기주도",
+        "typeModule": "단일 레슨",
+        "lessonCount": "레슨 {count}개",
+        "freePreviewCount": "무료 미리보기 {count}개",
+        "percentOff": "{percent}% 할인",
+        "sale": "할인",
+        "saleEndsIn": "할인 종료까지 {time}",
+        "countdownDays": "{count}일"
       }
     },
     "coachingPackages": {
@@ -1148,6 +1222,22 @@
       "exploreTitle": "둘러보기",
       "gmail": "Gmail",
       "emailApp": "이메일 앱"
+    },
+    "coursePreview": {
+      "backToCourses": "전체 코스",
+      "priceTitle": "코스 신청하기",
+      "lessonsTitle": "코스 레슨",
+      "lessonsSubtitle": "무료 미리보기 레슨은 지금 바로 볼 수 있습니다.",
+      "watchPreview": "미리보기",
+      "hidePreview": "닫기",
+      "lockedLesson": "코스에 포함",
+      "noLessons": "레슨을 준비하고 있습니다. 잠시 후 다시 확인해 주세요.",
+      "previewEmpty": "이 미리보기에는 아직 영상이나 스크립트가 없습니다.",
+      "scriptImageAlt": "{title} 스크립트",
+      "notFoundTitle": "코스를 찾을 수 없습니다",
+      "notFoundText": "지금은 이 코스를 이용할 수 없습니다. 다른 코스를 둘러보세요.",
+      "errorTitle": "문제가 발생했습니다",
+      "errorText": "코스를 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 시도해 주세요."
     }
   }
 }

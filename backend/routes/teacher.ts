@@ -124,6 +124,7 @@ router.post(
       lessonStartTime,
       lessonEndTime,
       audioUrl,
+      teacherId: req.user?.id,
     });
     res.status(201).json({
       success: true,

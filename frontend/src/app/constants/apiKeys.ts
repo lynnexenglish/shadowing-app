@@ -88,6 +88,11 @@ export const API_PATHS = {
   LIST_LESSONS: (id: string) => `/api/teacher/lists/${id}/lessons`,
   LIST_REMOVE_LESSON: (listId: string, lessonId: string) =>
     `/api/teacher/lists/${listId}/lessons/${lessonId}`,
+  LIST_LESSON: (listId: string, lessonId: string) =>
+    `/api/teacher/lists/${listId}/lessons/${lessonId}`,
+
+  // Student courses
+  STUDENT_COURSES: "/api/student/courses",
 
   // Course assignment
   ASSIGN_COURSE: (listId: string) => `/api/teacher/lists/${listId}/assign`,
@@ -102,6 +107,8 @@ export const API_PATHS = {
 
   // Public landing
   PUBLIC_RECENT_REVIEWS: "/api/public/recent-reviews",
+  PUBLIC_COURSES: "/api/public/courses",
+  PUBLIC_COURSE: (id: string) => `/api/public/courses/${id}`,
   PUBLIC_REFERRAL: (slug: string) => `/api/public/referrals/${slug}`,
   PUBLIC_REFERRAL_CLICK: (slug: string) =>
     `/api/public/referrals/${slug}/click`,

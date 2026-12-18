@@ -14,6 +14,9 @@ import logger from "./helpers/logger.js";
 import { configureAzureCors } from "./services/azureBlobStorage.js";
 import publicReviewsRouter from "./routes/publicReviews.js";
 import publicReferralsRouter from "./routes/publicReferrals.js";
+import publicCoursesRouter from "./routes/publicCourses.js";
+import { initCourseColumns } from "./migrations/courseColumns.js";
+import { getExtraCorsOrigins } from "./helpers/corsOrigins.js";
 const app = express();
 
 // Initialize database tables if they do not already exist
@@ -215,7 +218,6 @@ const initDatabase = async () => {
     `);
 
     await addColumnIfNotExists("users", "is_ambassador", "BOOLEAN DEFAULT FALSE");
-    await addColumnIfNotExists("referrals", "deleted_at", "TIMESTAMP");
 
     await pool.query(`
       CREATE TABLE IF NOT EXISTS referral_codes (
@@ -244,6 +246,10 @@ const initDatabase = async () => {
         updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       );
     `);
+
+    // Must run after the referrals table exists: on a fresh database this
+    // used to run first, fail, and stop every table after it being created.
+    await addColumnIfNotExists("referrals", "deleted_at", "TIMESTAMP");
 
     await pool.query(`
       CREATE TABLE IF NOT EXISTS referral_rewards (
@@ -282,6 +288,8 @@ const initDatabase = async () => {
     // cached on first AI-feedback request so later requests skip re-transcribing.
     await addColumnIfNotExists("lessons", "verified_transcript", "TEXT");
 
+    await initCourseColumns(addColumnIfNotExists);
+
     logger.info("Database tables initialized");
   } catch (error) {
     logger.error("Error initializing database:", error);
@@ -296,6 +304,19 @@ configureAzureCors()
 
 app.set("trust proxy", 1);
 
+// Extra allowed websites (e.g. staging) from CORS_EXTRA_ORIGINS
+const extraCorsOrigins = getExtraCorsOrigins();
+if (extraCorsOrigins.invalid.length > 0) {
+  logger.error(
+    `CORS_EXTRA_ORIGINS: ignored invalid entries: ${extraCorsOrigins.invalid.join(", ")}`,
+  );
+}
+if (extraCorsOrigins.origins.length > 0) {
+  logger.info(
+    `CORS_EXTRA_ORIGINS: also allowing ${extraCorsOrigins.origins.join(", ")}`,
+  );
+}
+
 // Middleware
 app.use(
   cors({
@@ -304,7 +325,8 @@ app.use(
       "https://www.shadowspeaklearn.com",
       "http://localhost:3000",
       "http://localhost:3001",
-      "https://shadowing-app-sandy.vercel.app/"
+      "https://shadowing-app-sandy.vercel.app/",
+      ...extraCorsOrigins.origins,
     ],
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization"],
@@ -325,6 +347,7 @@ app.get("/", (_req: Request, res: Response) => {
 app.use("/api/upload-image", uploadLimiter);
 app.use("/api/upload-audio", uploadLimiter);
 app.use("/api/upload-video", uploadLimiter);
+app.use("/api/public/courses", apiLimiter, publicCoursesRouter);
 app.use("/api/public", apiLimiter, publicReviewsRouter);
 app.use("/api/public/referrals", apiLimiter, publicReferralsRouter);
 app.use("/api", apiLimiter, protect, router);

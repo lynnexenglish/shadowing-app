@@ -1,7 +1,7 @@
 "use client";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { Lesson } from "../../Types";
+import { Lesson, StudentCourse } from "../../Types";
 import { useSWRAxios } from "../../hooks/useSWRAxios";
 import { API_PATHS } from "../../constants/apiKeys";
 import Card from "../ui/Card";
@@ -12,16 +12,28 @@ import Button from "@mui/material/Button";
 import Collapse from "@mui/material/Collapse";
 import Divider from "@mui/material/Divider";
 import { FiBook, FiChevronDown, FiChevronUp } from "react-icons/fi";
+import StudentCourses from "./StudentCourses";
 
 export default function StudentLessons() {
   const t = useTranslations("student");
-  const { data: lessons } = useSWRAxios<Lesson[]>(API_PATHS.LESSONS);
+  const { data: allLessons } = useSWRAxios<Lesson[]>(API_PATHS.LESSONS);
+  // Courses are extra: if they fail to load, the lessons still show.
+  const { data: courses } = useSWRAxios<StudentCourse[]>(
+    API_PATHS.STUDENT_COURSES,
+    { shouldRetryOnError: false }
+  );
   const [showCompleted, setShowCompleted] = useState(false);
+  const [selectedCourseId, setSelectedCourseId] = useState<string | null>(
+    null
+  );
 
+  const lessons = selectedCourseId
+    ? allLessons?.filter((l) => l.list_id === selectedCourseId)
+    : allLessons;
   const activelessons = lessons?.filter((l) => l.status !== "completed") ?? [];
   const completedLessons = lessons?.filter((l) => l.status === "completed") ?? [];
 
-  if (lessons?.length === 0) {
+  if (allLessons?.length === 0) {
     return (
       <Box sx={{ textAlign: "center", py: 8, px: 3 }}>
         <FiBook size={48} color="#9da4ae" style={{ marginBottom: 16 }} />
@@ -34,6 +46,12 @@ export default function StudentLessons() {
 
   return (
     <Box>
+      <StudentCourses
+        courses={courses ?? []}
+        selectedCourseId={selectedCourseId}
+        onSelect={setSelectedCourseId}
+      />
+
       {/* Active lessons */}
       {activelessons.length === 0 ? (
         <Box sx={{ textAlign: "center", py: 6, px: 3 }}>

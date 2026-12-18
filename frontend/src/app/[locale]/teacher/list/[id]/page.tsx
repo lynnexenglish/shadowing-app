@@ -1,6 +1,6 @@
 "use client";
 import { use, useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/routing";
 import { ErrorBoundary } from "react-error-boundary";
 import { mutate } from "swr";
@@ -40,6 +40,14 @@ import {
   FiX,
 } from "react-icons/fi";
 import Transitions from "@/app/components/ui/Transitions";
+import CourseBadges from "@/app/components/teacher/CourseBadges";
+import CoursePriceLine from "@/app/components/teacher/CoursePriceLine";
+import FormControlLabel from "@mui/material/FormControlLabel";
+import Switch from "@mui/material/Switch";
+import Stack from "@mui/material/Stack";
+import Alert from "@mui/material/Alert";
+import { FiExternalLink } from "react-icons/fi";
+import { useSnackbar } from "@/app/SnackbarContext";
 
 interface ListDetailContentProps {
   listId: string;
@@ -49,6 +57,9 @@ function ListDetailContent({ listId }: ListDetailContentProps) {
   const t = useTranslations("teacher");
   const tCommon = useTranslations("common");
   const tNav = useTranslations("navigation");
+  const tForm = useTranslations("teacher.courseForm");
+  const locale = useLocale();
+  const { showSnackbar } = useSnackbar();
 
   const { data: list, isLoading } = useSWRAxios<ListWithLessons>(
     API_PATHS.LIST(listId)
@@ -69,6 +80,28 @@ function ListDetailContent({ listId }: ListDetailContentProps) {
   } | null>(null);
   const [removingLessonId, setRemovingLessonId] = useState<string | null>(null);
   const [viewingLessonId, setViewingLessonId] = useState<string | null>(null);
+  const [previewSavingId, setPreviewSavingId] = useState<string | null>(null);
+
+  const handleToggleFreePreview = async (
+    lessonId: string,
+    isFreePreview: boolean
+  ) => {
+    setPreviewSavingId(lessonId);
+    try {
+      await api.patch(API_PATHS.LIST_LESSON(listId, lessonId), {
+        isFreePreview,
+      });
+      await mutate(API_PATHS.LIST(listId));
+      mutate(API_PATHS.ALL_LISTS);
+    } catch (err) {
+      showSnackbar(
+        err instanceof Error ? err.message : tForm("errors.saveFailed"),
+        "error"
+      );
+    } finally {
+      setPreviewSavingId(null);
+    }
+  };
 
   const handleRemoveFromList = async (lesson: Lesson) => {
     setRemovingLessonId(lesson.id);
@@ -98,6 +131,9 @@ function ListDetailContent({ listId }: ListDetailContentProps) {
   }
 
   const existingLessonIds = list.lessons.map((l) => l.id);
+  const isModule = list.package_type === "module";
+  const moduleIsFull = isModule && list.lessons.length >= 1;
+  const publicCoursePath = `/${locale}/courses/${list.id}`;
 
   return (
     <Transitions type="fade">
@@ -146,6 +182,73 @@ function ListDetailContent({ listId }: ListDetailContentProps) {
         </Typography>
       )}
 
+      {/* Course settings summary */}
+      <MainCard
+        title={tForm("settingsTitle")}
+        secondary={
+          <Stack direction="row" spacing={1}>
+            {list.visibility === "published" && (
+              <Button
+                component="a"
+                href={publicCoursePath}
+                target="_blank"
+                rel="noopener noreferrer"
+                variant="outlined"
+                size="small"
+                startIcon={<FiExternalLink size={14} />}
+                sx={{ textTransform: "none" }}
+              >
+                {tForm("viewPublicPage")}
+              </Button>
+            )}
+            <Button
+              variant="contained"
+              size="small"
+              onClick={() => editListModal.openModal()}
+              startIcon={<FiEdit2 size={14} />}
+              sx={{ textTransform: "none" }}
+            >
+              {tForm("editSettings")}
+            </Button>
+          </Stack>
+        }
+        sx={{ mb: 3 }}
+      >
+        <Stack
+          direction={{ xs: "column", sm: "row" }}
+          spacing={2.5}
+          alignItems={{ xs: "flex-start", sm: "center" }}
+        >
+          {list.cover_image_url ? (
+            <Box
+              component="img"
+              src={list.cover_image_url}
+              alt=""
+              sx={{
+                width: { xs: "100%", sm: 200 },
+                aspectRatio: "16 / 9",
+                objectFit: "cover",
+                borderRadius: 2,
+                flexShrink: 0,
+              }}
+            />
+          ) : (
+            <Typography variant="body2" color="text.secondary">
+              {tForm("noCover")}
+            </Typography>
+          )}
+          <Stack spacing={1.25} alignItems="flex-start">
+            <CourseBadges course={list} />
+            <CoursePriceLine pricing={list} align="left" />
+            <Typography variant="caption" color="text.secondary">
+              {list.visibility === "published"
+                ? tForm("visibilityPublishedHint")
+                : tForm("visibilityPrivateHint")}
+            </Typography>
+          </Stack>
+        </Stack>
+      </MainCard>
+
       {/* Lessons Card */}
       <MainCard
         title={`${t("lessonsCount")} (${list.lessons.length})`}
@@ -166,6 +269,7 @@ function ListDetailContent({ listId }: ListDetailContentProps) {
               size="small"
               onClick={() => addLessonsModal.openModal()}
               startIcon={<FiPlus size={14} />}
+              disabled={moduleIsFull}
               sx={{ textTransform: "none" }}
             >
               {t("addLessons")}
@@ -173,6 +277,11 @@ function ListDetailContent({ listId }: ListDetailContentProps) {
           </Box>
         }
       >
+        {(isModule || list.lessons.length > 0) && (
+          <Alert severity="info" sx={{ mb: 2 }}>
+            {isModule ? tForm("moduleOneLessonHint") : tForm("freePreviewHint")}
+          </Alert>
+        )}
         {list.lessons.length === 0 ? (
           <Typography
             color="text.secondary"
@@ -271,6 +380,26 @@ function ListDetailContent({ listId }: ListDetailContentProps) {
                       : t("viewLesson")}
                   </Button>
 
+                  {/* Free preview on the public course page */}
+                  <FormControlLabel
+                    sx={{ alignSelf: "flex-start", m: 0 }}
+                    control={
+                      <Switch
+                        size="small"
+                        checked={lesson.is_free_preview}
+                        disabled={previewSavingId === lesson.id}
+                        onChange={(e) =>
+                          handleToggleFreePreview(lesson.id, e.target.checked)
+                        }
+                      />
+                    }
+                    label={
+                      <Typography variant="body2">
+                        {tForm("freePreview")}
+                      </Typography>
+                    }
+                  />
+
                   {/* Action Buttons Row */}
                   <Box sx={{ display: "flex", width: "100%", gap: 1 }}>
                     <Button
@@ -347,6 +476,7 @@ function ListDetailContent({ listId }: ListDetailContentProps) {
         onClose={() => addLessonsModal.closeModal()}
         listId={listId}
         existingLessonIds={existingLessonIds}
+        maxSelectable={isModule ? Math.max(0, 1 - list.lessons.length) : undefined}
       />
 
       {assignLesson && (

@@ -6,6 +6,7 @@ import { motion, useReducedMotion } from "framer-motion";
 
 import Box from "@mui/material/Box";
 import Dialog from "@mui/material/Dialog";
+import Skeleton from "@mui/material/Skeleton";
 import IconButton from "@mui/material/IconButton";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
@@ -18,6 +19,9 @@ import {
 } from "react-icons/fi";
 
 import { EmailEnquiryButton } from "./EmailContactActions";
+import { PriceTag } from "./PriceTag";
+import { PublishedCourseCard } from "./PublishedCourseCard";
+import { usePublishedCourses } from "@/app/hooks/usePublicCourses";
 import { PaypalBuyNowButton } from "./PaypalBuyNowButton";
 import { PaypalSubscribeButton } from "./PaypalSubscribeButton";
 import { smartEmailLinkProps } from "./links";
@@ -54,7 +58,20 @@ const META: Record<CourseKey, { icon: React.ReactNode; tone: AccentTone }> = {
   shadowing: { icon: <FiHeadphones size={24} />, tone: "blue" },
 };
 
-const keys: CourseKey[] = ["membership", "shadowing", "phrasalVerbs"];
+/**
+ * Hard-coded one-time courses. Shown only until the teacher publishes a course
+ * from the Teacher Panel; after that, published courses replace them.
+ */
+const legacyCourseKeys: CourseKey[] = ["shadowing", "phrasalVerbs"];
+
+/** Accent colours handed out to published courses in turn. */
+const PUBLISHED_TONES: AccentTone[] = [
+  "blue",
+  "coral",
+  "violet",
+  "emerald",
+  "cyan",
+];
 
 /** Cards show a short preview; ...more opens a dialog with the full details. */
 const VISIBLE_BENEFITS = 2;
@@ -73,92 +90,6 @@ const moreToggleSx = (color: string) => ({
   textUnderlineOffset: "3px",
   "&:hover": { opacity: 0.85 },
 });
-
-function PriceTag({
-  price,
-  originalPrice,
-  saleLabel,
-  note,
-  tone,
-}: {
-  price: string;
-  originalPrice?: string;
-  saleLabel?: string;
-  note?: string;
-  tone: AccentTone;
-}) {
-  const a = accentStyles[tone];
-  const onSale = Boolean(originalPrice && saleLabel);
-
-  return (
-    <Stack spacing={0.85}>
-      {onSale && (
-        <Box
-          component="span"
-          sx={{
-            alignSelf: "flex-start",
-            px: 1.15,
-            py: 0.4,
-            borderRadius: 999,
-            bgcolor: GOLD.main,
-            color: INK[900],
-            fontSize: "0.68rem",
-            fontWeight: 800,
-            letterSpacing: 0.7,
-            textTransform: "uppercase",
-            boxShadow: `0 0 0 3px ${GOLD.main}33`,
-          }}
-        >
-          {saleLabel}
-        </Box>
-      )}
-      <Stack
-        direction="row"
-        spacing={1.25}
-        alignItems="baseline"
-        flexWrap="wrap"
-      >
-        {onSale && (
-          <Typography
-            component="span"
-            sx={{
-              fontFamily: displayFont,
-              fontWeight: 700,
-              fontSize: { xs: "1.05rem", md: "1.15rem" },
-              lineHeight: 1,
-              color: TEXT.muted,
-              textDecoration: "line-through",
-              textDecorationThickness: 2,
-            }}
-          >
-            {originalPrice}
-          </Typography>
-        )}
-        <Typography
-          component="span"
-          sx={{
-            fontFamily: displayFont,
-            fontWeight: 800,
-            fontSize: { xs: "1.65rem", md: "1.85rem" },
-            lineHeight: 1,
-            letterSpacing: "-0.04em",
-            color: onSale ? GOLD.main : a.color,
-          }}
-        >
-          {price}
-        </Typography>
-        {note && (
-          <Typography
-            component="span"
-            sx={{ fontSize: "0.82rem", fontWeight: 500, color: TEXT.muted }}
-          >
-            {note}
-          </Typography>
-        )}
-      </Stack>
-    </Stack>
-  );
-}
 
 function BenefitList({ items, tone }: { items: string[]; tone: AccentTone }) {
   const a = accentStyles[tone];
@@ -1014,6 +945,13 @@ function CourseCard({
 export default function CoursesSection() {
   const t = useTranslations("landing.courses");
   const reduce = useReducedMotion();
+  const published = usePublishedCourses();
+  const publishedCourses = published.status === "ready" ? published.data : [];
+  // Until something is published, keep showing the original course cards.
+  // If the server cannot be reached, show only the membership card rather
+  // than course prices that may be out of date.
+  const showLegacyCourses =
+    published.status === "ready" && published.data.length === 0;
 
   const membershipDetails: MembershipDetails = {
     tagline: t("membership.tagline"),
@@ -1136,7 +1074,10 @@ export default function CoursesSection() {
             alignItems: "stretch",
           }}
         >
-          {keys.map((key) => {
+          {[
+            "membership" as const,
+            ...(showLegacyCourses ? legacyCourseKeys : []),
+          ].map((key) => {
             const c = course(key);
             const meta = META[key];
             return (
@@ -1160,6 +1101,25 @@ export default function CoursesSection() {
               />
             );
           })}
+
+          {publishedCourses.map((publishedCourse, index) => (
+            <PublishedCourseCard
+              key={publishedCourse.id}
+              course={publishedCourse}
+              tone={PUBLISHED_TONES[index % PUBLISHED_TONES.length]}
+              reduce={reduce ?? false}
+            />
+          ))}
+
+          {published.status === "loading" &&
+            [0, 1].map((i) => (
+              <Skeleton
+                key={`course-skeleton-${i}`}
+                variant="rounded"
+                aria-hidden
+                sx={{ borderRadius: 4, minHeight: 420, height: "100%" }}
+              />
+            ))}
         </MotionBox>
       </Shell>
     </Box>

@@ -12,8 +12,11 @@ import Box from "@mui/material/Box";
 import Avatar from "@mui/material/Avatar";
 import Tooltip from "@mui/material/Tooltip";
 import Chip from "@mui/material/Chip";
+import Stack from "@mui/material/Stack";
 import { FiList, FiTrash2, FiEdit2, FiEye } from "react-icons/fi";
 import { List } from "../../Types";
+import CourseBadges from "./CourseBadges";
+import CoursePriceLine from "./CoursePriceLine";
 
 interface ListCardProps {
   lists: List[];
@@ -56,20 +59,39 @@ export default function ListCard({
         }}
       />
 
-      <CardContent sx={{ flexGrow: 1, pb: 1, pt: 4 }}>
-        {/* Icon */}
-        <Box sx={{ display: "flex", justifyContent: "center", mb: 2 }}>
-          <Avatar
-            sx={{
-              bgcolor: "secondary.light",
-              color: "secondary.main",
-              width: 56,
-              height: 56,
-            }}
-          >
-            <FiList size={28} />
-          </Avatar>
-        </Box>
+      {/* Cover image */}
+      {list.cover_image_url && (
+        <Box
+          component="img"
+          src={list.cover_image_url}
+          alt=""
+          sx={{
+            width: "100%",
+            aspectRatio: "16 / 9",
+            objectFit: "cover",
+            display: "block",
+          }}
+        />
+      )}
+
+      <CardContent
+        sx={{ flexGrow: 1, pb: 1, pt: list.cover_image_url ? 2 : 4 }}
+      >
+        {/* Icon (when there is no cover image) */}
+        {!list.cover_image_url && (
+          <Box sx={{ display: "flex", justifyContent: "center", mb: 2 }}>
+            <Avatar
+              sx={{
+                bgcolor: "secondary.light",
+                color: "secondary.main",
+                width: 56,
+                height: 56,
+              }}
+            >
+              <FiList size={28} />
+            </Avatar>
+          </Box>
+        )}
 
         {/* Title */}
         <Typography
@@ -107,6 +129,11 @@ export default function ListCard({
             {list.description}
           </Typography>
         )}
+
+        <Stack spacing={1} alignItems="center" sx={{ mt: 1.5 }}>
+          <CourseBadges course={list} />
+          <CoursePriceLine pricing={list} />
+        </Stack>
       </CardContent>
 
       <CardActions sx={{ p: 2, pt: 0, flexDirection: "column", gap: 1 }}>

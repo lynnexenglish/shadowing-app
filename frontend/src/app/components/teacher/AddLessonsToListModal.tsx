@@ -23,6 +23,8 @@ interface AddLessonsToListModalProps {
   onClose: () => void;
   listId: string;
   existingLessonIds: string[];
+  /** Most lessons that can still be picked (a module holds one lesson) */
+  maxSelectable?: number;
 }
 
 export default function AddLessonsToListModal({
@@ -30,6 +32,7 @@ export default function AddLessonsToListModal({
   onClose,
   listId,
   existingLessonIds,
+  maxSelectable,
 }: AddLessonsToListModalProps) {
   const t = useTranslations("teacher");
   const tCommon = useTranslations("common");
@@ -68,11 +71,17 @@ export default function AddLessonsToListModal({
   );
 
   const handleToggle = (lessonId: string) => {
-    setSelectedLessons((prev) =>
-      prev.includes(lessonId)
-        ? prev.filter((id) => id !== lessonId)
-        : [...prev, lessonId]
-    );
+    setSelectedLessons((prev) => {
+      if (prev.includes(lessonId)) {
+        return prev.filter((id) => id !== lessonId);
+      }
+      // A module takes a single lesson: picking another one swaps the choice
+      if (maxSelectable === 1) return [lessonId];
+      if (maxSelectable !== undefined && prev.length >= maxSelectable) {
+        return prev;
+      }
+      return [...prev, lessonId];
+    });
   };
 
   const handleSubmit = async () => {
@@ -113,6 +122,11 @@ export default function AddLessonsToListModal({
         {t("addLessonsToList")}
       </DialogTitle>
       <StyledDialogContent>
+        {maxSelectable !== undefined && (
+          <Typography color="text.secondary" sx={{ mb: 1, fontSize: "0.875rem" }}>
+            {t("courseForm.moduleOneLessonHint")}
+          </Typography>
+        )}
         {isLoading ? (
           <Box sx={{ display: "flex", justifyContent: "center", py: 4 }}>
             <CircularProgress />

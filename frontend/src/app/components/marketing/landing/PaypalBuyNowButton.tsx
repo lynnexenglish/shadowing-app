@@ -20,18 +20,16 @@ const PAYPAL_FONT =
 /** Same wordmark the PayPal JS SDK draws (paypalobjects js-sdk-logos). */
 const PAYPAL_LOGO_SRC = "/images/paypal-logo.svg";
 
+type PaypalItem = { itemName: string; amount: string };
+
 /** Classic PayPal "Buy Now" hosted checkout using only the merchant email. */
-function buildPaypalCheckoutUrl(
-  productKey: PaypalOnlineProductKey,
-  locale: "en" | "ko"
-): string {
-  const product = PAYPAL_ONLINE_PRODUCTS[productKey];
+function buildPaypalCheckoutUrl(item: PaypalItem, locale: "en" | "ko"): string {
   const origin = window.location.origin;
   const params = new URLSearchParams({
     cmd: "_xclick",
     business: PAYPAL_BUSINESS_EMAIL,
-    item_name: product.itemName,
-    amount: product.amount,
+    item_name: item.itemName,
+    amount: item.amount,
     currency_code: "USD",
     no_shipping: "1",
     lc: locale === "ko" ? "ko_KR" : "en_US",
@@ -41,23 +39,39 @@ function buildPaypalCheckoutUrl(
   return `https://www.paypal.com/cgi-bin/webscr?${params.toString()}`;
 }
 
+type PaypalBuyNowButtonProps = { label: string } & (
+  | {
+      /** A fixed product from constants/paypal.ts */
+      productKey: PaypalOnlineProductKey;
+      getItem?: never;
+    }
+  | {
+      /**
+       * A course from the Teacher Panel. Read at click time, so the amount is
+       * the price at that moment (with any discount still running).
+       */
+      getItem: () => PaypalItem | null;
+      productKey?: never;
+    }
+);
+
 /** One-time PayPal payment button for a self-paced course. */
 export function PaypalBuyNowButton({
   productKey,
+  getItem,
   label,
-}: {
-  productKey: PaypalOnlineProductKey;
-  label: string;
-}) {
+}: PaypalBuyNowButtonProps) {
   const { locale } = useLandingLocaleSwitch();
 
   const handleClick = React.useCallback(() => {
+    const item = productKey ? PAYPAL_ONLINE_PRODUCTS[productKey] : getItem?.();
+    if (!item) return;
     window.open(
-      buildPaypalCheckoutUrl(productKey, locale),
+      buildPaypalCheckoutUrl(item, locale),
       "_blank",
       "noopener,noreferrer"
     );
-  }, [productKey, locale]);
+  }, [productKey, getItem, locale]);
 
   return (
     <ButtonBase

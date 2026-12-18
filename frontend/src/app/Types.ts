@@ -47,6 +47,8 @@ export interface Lesson {
   created_at: string;
   updated_at: string;
   feedback: string | null;
+  /** Course the lesson was assigned from (student lesson list only) */
+  list_id?: string | null;
 }
 
 export interface AudioSegment {
@@ -144,17 +146,105 @@ export interface RecorderPanelContextType {
   recordingCountdown: number | null;
 }
 
-export interface List {
+export type CourseContentType = "one_on_one" | "self_paced";
+export type CoursePackageType = "course" | "module";
+export type CourseVisibility = "published" | "private";
+
+/** Price and discount fields shared by teacher and public course data. */
+export interface CoursePricing {
+  price_usd: number | null;
+  price_krw: number | null;
+  discount_price_usd: number | null;
+  discount_price_krw: number | null;
+  discount_starts_at: string | null;
+  discount_ends_at: string | null;
+}
+
+/** A course (several lessons) or a module (one lesson). Stored as a "list". */
+export interface List extends CoursePricing {
   id: string;
   name: string;
   description: string | null;
+  content_type: CourseContentType;
+  package_type: CoursePackageType;
+  visibility: CourseVisibility;
+  cover_image_url: string | null;
   lesson_count: number;
+  preview_count?: number;
   created_at: string;
   updated_at: string;
 }
 
+export interface CourseLesson extends Lesson {
+  position: number;
+  is_free_preview: boolean;
+}
+
 export interface ListWithLessons extends Omit<List, "lesson_count"> {
-  lessons: Lesson[];
+  lessons: CourseLesson[];
+}
+
+/** Settings the teacher sends when creating or editing a course. */
+export interface CourseSettingsPayload {
+  name: string;
+  description: string;
+  content_type: CourseContentType;
+  package_type: CoursePackageType;
+  visibility: CourseVisibility;
+  cover_image_url: string | null;
+  price_usd: number | null;
+  price_krw: number | null;
+  discount_price_usd: number | null;
+  discount_price_krw: number | null;
+  discount_starts_at: string | null;
+  discount_ends_at: string | null;
+}
+
+/** A published course as the public website sees it. */
+export interface PublicCourse extends CoursePricing {
+  id: string;
+  name: string;
+  description: string | null;
+  content_type: CourseContentType;
+  package_type: CoursePackageType;
+  cover_image_url: string | null;
+  lesson_count: number;
+  preview_count: number;
+  created_at: string;
+}
+
+/** A lesson on the public course page; only free previews carry their content. */
+export interface PublicCourseLesson {
+  id: string;
+  title: string;
+  category: string | null;
+  position: number;
+  is_free_preview: boolean;
+  image?: string | null;
+  script_text?: string | null;
+  script_type?: "image" | "text";
+  video_id?: string | null;
+  video_type?: "youtube" | "cloudinary";
+  cloudinary_public_id?: string | null;
+  cloudinary_url?: string | null;
+  lesson_start_time?: number | null;
+  lesson_end_time?: number | null;
+}
+
+export interface PublicCourseDetail extends PublicCourse {
+  lessons: PublicCourseLesson[];
+}
+
+/** A course the logged-in student was given. */
+export interface StudentCourse {
+  id: string;
+  name: string;
+  description: string | null;
+  content_type: CourseContentType;
+  package_type: CoursePackageType;
+  cover_image_url: string | null;
+  total_lessons: number;
+  completed_lessons: number;
 }
 
 export interface StudentLessonSummary {

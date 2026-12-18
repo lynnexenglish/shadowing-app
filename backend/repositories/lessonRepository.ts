@@ -11,7 +11,7 @@ import {
 export const lessonRepository = {
   findByStudentId: async (studentId: string) => {
     const result: QueryResult<LessonWithAssignment> = await db.query(
-      `SELECT l.*, a.status, a.completed, a.assigned_at, a.completed_at, a.audio_file
+      `SELECT l.*, a.status, a.completed, a.assigned_at, a.completed_at, a.audio_file, a.list_id
        FROM lessons l
        JOIN assignments a ON l.id = a.lesson_id
        WHERE a.student_id = $1
@@ -46,12 +46,13 @@ export const lessonRepository = {
       lessonEndTime,
       category,
       audioUrl,
+      teacherId,
     } = lesson;
     const result: QueryResult<Lesson> = await db.query(
-      `INSERT INTO lessons (title, image, script_text, script_type, video_id, video_type, cloudinary_public_id, cloudinary_url, lesson_start_time, lesson_end_time, category, audio_url)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
+      `INSERT INTO lessons (title, image, script_text, script_type, video_id, video_type, cloudinary_public_id, cloudinary_url, lesson_start_time, lesson_end_time, category, audio_url, teacher_id)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
        RETURNING *`,
-      [title, image, scriptText, scriptType, videoId, videoType, cloudinaryPublicId, cloudinaryUrl, lessonStartTime, lessonEndTime, category, audioUrl]
+      [title, image, scriptText, scriptType, videoId, videoType, cloudinaryPublicId, cloudinaryUrl, lessonStartTime, lessonEndTime, category, audioUrl, teacherId ?? null]
     );
     return result.rows[0];
   },

@@ -24,6 +24,7 @@ export interface Lesson {
   audio_url: string | null;
   category: string | null;
   verified_transcript: string | null;
+  teacher_id: string | null;
   created_at: Date;
   updated_at: Date;
 }
@@ -36,6 +37,8 @@ export interface LessonWithAssignment extends Lesson {
   completed_at: Date | null;
   audio_file: string | null;
   feedback?: string | null;
+  /** The course this lesson was assigned from, if any */
+  list_id?: string | null;
 }
 
 // Lesson with aggregated stats (for teacher dashboard)
@@ -101,6 +104,7 @@ export interface CreateLessonBody {
   lessonEndTime?: number;
   category?: string;
   audioUrl?: string;
+  teacherId?: string;
 }
 
 // Update lesson request body (all fields optional)
@@ -211,12 +215,26 @@ export interface StudentProgressWithLessons extends StudentProgress {
   lessons: StudentLessonSummary[];
 }
 
-// List types for lesson organization
+// List types for lesson organization (a "list" is a course or a module)
+export type CourseContentType = "one_on_one" | "self_paced";
+export type CoursePackageType = "course" | "module";
+export type CourseVisibility = "published" | "private";
+
 export interface List {
   id: string;
   teacher_id: string;
   name: string;
   description: string | null;
+  content_type: CourseContentType;
+  package_type: CoursePackageType;
+  visibility: CourseVisibility;
+  cover_image_url: string | null;
+  price_usd: number | null;
+  price_krw: number | null;
+  discount_price_usd: number | null;
+  discount_price_krw: number | null;
+  discount_starts_at: Date | null;
+  discount_ends_at: Date | null;
   created_at: Date;
   updated_at: Date;
 }
@@ -225,19 +243,34 @@ export interface ListWithLessonCount extends List {
   lesson_count: number;
 }
 
+export interface CourseLesson extends Lesson {
+  position: number;
+  is_free_preview: boolean;
+}
+
 export interface ListWithLessons extends List {
-  lessons: Lesson[];
+  lessons: CourseLesson[];
 }
 
-export interface CreateListBody {
-  name: string;
-  description?: string;
-}
-
-export interface UpdateListBody {
+/** Course settings the teacher can set. Undefined = not sent, null = cleared. */
+export interface CourseSettingsInput {
   name?: string;
-  description?: string;
+  description?: string | null;
+  content_type?: CourseContentType;
+  package_type?: CoursePackageType;
+  visibility?: CourseVisibility;
+  cover_image_url?: string | null;
+  price_usd?: number | null;
+  price_krw?: number | null;
+  discount_price_usd?: number | null;
+  discount_price_krw?: number | null;
+  discount_starts_at?: Date | null;
+  discount_ends_at?: Date | null;
 }
+
+export type CreateListBody = CourseSettingsInput & { name: string };
+
+export type UpdateListBody = CourseSettingsInput;
 
 export interface AddLessonsToListBody {
   lessonIds: string[];

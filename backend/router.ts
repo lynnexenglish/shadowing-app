@@ -9,6 +9,7 @@ import listsRouter from "./routes/lists.js";
 import segmentsRouter from "./routes/segments.js";
 import studentReviewsRouter from "./routes/studentReviews.js";
 import referralsRouter from "./routes/referrals.js";
+import studentCoursesRouter from "./routes/studentCourses.js";
 
 const router = Router();
 
@@ -22,5 +23,6 @@ router.use("/speech", speechRouter);
 router.use("/practice-words", practiceWordsRouter);
 router.use("/student-reviews", studentReviewsRouter);
 router.use("/referrals", referralsRouter);
+router.use("/student/courses", studentCoursesRouter);
 
 export default router;

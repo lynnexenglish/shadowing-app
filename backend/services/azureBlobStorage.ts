@@ -1,5 +1,6 @@
 import { BlobServiceClient, CorsRule } from "@azure/storage-blob";
 import * as dotenv from "dotenv";
+import { getExtraCorsOrigins } from "../helpers/corsOrigins.js";
 
 if (process.env.NODE_ENV !== "production") {
   dotenv.config();
@@ -54,10 +55,18 @@ export async function uploadLessonAudio(
 
 // Set CORS rules on the Azure storage account so browsers can fetch audio/images
 export async function configureAzureCors() {
+  const allowedOrigins = [
+    "https://shadowspeaklearn.com",
+    "https://www.shadowspeaklearn.com",
+    "http://localhost:3000",
+    "http://localhost:3001",
+    // Extra websites such as staging (CORS_EXTRA_ORIGINS)
+    ...getExtraCorsOrigins().origins,
+  ];
+
   const corsRules: CorsRule[] = [
     {
-      allowedOrigins:
-        "https://shadowspeaklearn.com,https://www.shadowspeaklearn.com,http://localhost:3000,http://localhost:3001",
+      allowedOrigins: allowedOrigins.join(","),
       allowedMethods: "GET,HEAD,OPTIONS",
       allowedHeaders: "*",
       exposedHeaders: "*",

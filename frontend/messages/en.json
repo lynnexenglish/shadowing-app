@@ -104,7 +104,10 @@
     "ratingsFeedbackSubmit": "Submit feedback",
     "ratingsFeedbackSubmitting": "Submitting...",
     "ratingsFeedbackSubmittedOn": "Submitted on {date}",
-    "shareEarn": "Share & Earn"
+    "shareEarn": "Share & Earn",
+    "myCourses": "My Courses",
+    "showAllLessons": "Show all lessons",
+    "courseLessonsDone": "{done} of {total} lessons completed"
   },
   "referrals": {
     "programName": "Shadowspeak Share & Earn",
@@ -346,7 +349,66 @@
     "addPracticeWord": "Add a word for student to practice...",
     "noPracticeWords": "No practice words yet",
     "wordAdded": "Word added",
-    "wordExists": "Word already exists"
+    "wordExists": "Word already exists",
+    "courseForm": {
+      "coverTitle": "Cover image",
+      "coverAlt": "Course cover image",
+      "noCover": "No cover image yet",
+      "uploadCover": "Upload cover image",
+      "changeCover": "Change image",
+      "removeCover": "Remove",
+      "coverHint": "1280 × 720 px, JPG, PNG or WebP, under 5 MB. Saved when you press Save.",
+      "packageTitle": "Package",
+      "packageCourse": "Course (several lessons)",
+      "packageModule": "Module (single lesson)",
+      "packageCourseHint": "A bundle of lessons in the order you set.",
+      "packageModuleHint": "One lesson sold or assigned on its own.",
+      "contentTypeTitle": "Content type",
+      "contentOneOnOne": "1-on-1 Class",
+      "contentSelfPaced": "Self-paced Course",
+      "contentOneOnOneHint": "You review each recording and mark the lesson complete, as now.",
+      "contentSelfPacedHint": "Students work through the lessons on their own, one by one.",
+      "visibilityTitle": "Visibility",
+      "visibilityPublished": "Published",
+      "visibilityPrivate": "Private",
+      "visibilityPublishedHint": "Shown on the website, with its own course page. Assign it to students as usual.",
+      "visibilityPrivateHint": "Not on the website. Only students you assign can see it.",
+      "pricingTitle": "Price",
+      "priceUsd": "Price (USD)",
+      "priceKrw": "Price (KRW)",
+      "pricingHint": "The PayPal Buy Now button charges the USD price. The KRW price is shown to students next to it. Leave both empty for no price.",
+      "discountToggle": "Discount",
+      "discountPriceUsd": "Discount price (USD)",
+      "discountPriceKrw": "Discount price (KRW)",
+      "discountStarts": "Starts",
+      "discountEnds": "Ends",
+      "discountHint": "Times are in your time zone. Leave Starts empty to start now. With an end time, a countdown shows and the discount switches off by itself.",
+      "settingsTitle": "Course settings",
+      "editSettings": "Edit settings",
+      "viewPublicPage": "View course page",
+      "badgePublished": "Published",
+      "badgePrivate": "Private",
+      "badgeOneOnOne": "1-on-1 Class",
+      "badgeSelfPaced": "Self-paced",
+      "badgeModule": "Module",
+      "noPrice": "No price set",
+      "saleEnds": "Discount ends {date}",
+      "freePreview": "Free preview",
+      "freePreviewHint": "Switch on Free preview for lessons anyone can watch on the public course page.",
+      "moduleOneLessonHint": "A module holds a single lesson.",
+      "errors": {
+        "nameRequired": "Please enter a course name.",
+        "invalidPrice": "Prices must be numbers of 0 or more.",
+        "krwWholeNumber": "KRW prices must be whole numbers.",
+        "discountNeedsAmount": "Enter a discount price, or switch the discount off.",
+        "discountNeedsPrice": "Set the regular price for each currency you discount.",
+        "discountNotLower": "The discount price must be lower than the regular price.",
+        "discountEndBeforeStart": "The discount must end after it starts.",
+        "coverType": "Please choose a JPG, PNG or WebP image.",
+        "coverSize": "The cover image must be under 5 MB.",
+        "saveFailed": "Could not save the course. Please try again."
+      }
+    }
   },
   "lesson": {
     "title": "Title",
@@ -860,6 +922,18 @@
         "progressText": "This is more than repeating what you hear. It's about understanding how native speakers communicate, training your ear, improving your delivery, and using natural English in your own conversations.",
         "slogan": "Shadow with purpose. Speak with confidence. Communicate naturally.",
         "ctaText": "Book your 1:1 online coaching with Lyn at Lynnex English!"
+      },
+      "dynamic": {
+        "viewCourse": "View course",
+        "typeOneOnOne": "1:1 class",
+        "typeSelfPaced": "Self-paced",
+        "typeModule": "Single lesson",
+        "lessonCount": "{count, plural, =1 {1 lesson} other {# lessons}}",
+        "freePreviewCount": "{count, plural, =1 {1 free preview} other {# free previews}}",
+        "percentOff": "{percent}% off",
+        "sale": "Sale",
+        "saleEndsIn": "Sale ends in {time}",
+        "countdownDays": "{count}d"
       }
     },
     "coachingPackages": {
@@ -1148,6 +1222,22 @@
       "exploreTitle": "Explore",
       "gmail": "Gmail",
       "emailApp": "Email app"
+    },
+    "coursePreview": {
+      "backToCourses": "All courses",
+      "priceTitle": "Get this course",
+      "lessonsTitle": "Lessons in this course",
+      "lessonsSubtitle": "Lessons marked Free preview can be watched right now.",
+      "watchPreview": "Watch preview",
+      "hidePreview": "Hide preview",
+      "lockedLesson": "Included",
+      "noLessons": "Lessons are being added. Please check back soon.",
+      "previewEmpty": "This preview has no video or script yet.",
+      "scriptImageAlt": "Script for {title}",
+      "notFoundTitle": "Course not found",
+      "notFoundText": "This course is not available right now. Have a look at the other courses.",
+      "errorTitle": "Something went wrong",
+      "errorText": "The course could not be loaded. Please check your connection and try again."
     }
   }
 }
