@@ -3,6 +3,13 @@ import { getItem, setItem } from "./localStorage";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
+/**
+ * Video uploads send up to 100 MB and the server then pushes the file to
+ * Cloudinary, which takes minutes on slow uploads. The 30 s default below
+ * cut them off. The backend allows the same 10 minutes.
+ */
+export const VIDEO_UPLOAD_TIMEOUT_MS = 10 * 60 * 1000;
+
 export const api = axios.create({
   baseURL: API_URL,
   timeout: 30000,
@@ -93,6 +100,19 @@ api.interceptors.response.use(
             new Error(serverMessage || "Server error. Please try again later.")
           );
       }
+    }
+
+    // A timeout is not a lost connection: say so, so slow uploads are not
+    // reported as "No internet connection".
+    const timedOut =
+      error.code === "ETIMEDOUT" ||
+      (error.code === "ECONNABORTED" && /timeout/i.test(error.message));
+    if (timedOut) {
+      return Promise.reject(
+        new Error(
+          "This is taking too long, so it was stopped. Please try again. For videos, a smaller file uploads faster."
+        )
+      );
     }
 
     if (error.message === "Network Error" || error.code === "ECONNABORTED") {

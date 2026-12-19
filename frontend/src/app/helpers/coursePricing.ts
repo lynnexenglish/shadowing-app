@@ -20,9 +20,16 @@ function toTime(value: string | null): number | null {
   return Number.isNaN(time) ? null : time;
 }
 
+/**
+ * Whole percentage off. Rounds down, so a course that still costs something
+ * never shows "100% off" ($200 to $1 is 99%). Null below 1%, where the badge
+ * falls back to a plain "Sale" label.
+ */
 function percentOff(regular: number, discounted: number) {
   if (regular <= 0) return null;
-  return Math.round((1 - discounted / regular) * 100);
+  // The tiny epsilon keeps float noise (24.999999...) from dropping a point
+  const percent = Math.floor(((regular - discounted) / regular) * 100 + 1e-9);
+  return percent >= 1 ? percent : null;
 }
 
 /** True while now is inside the discount window (open-ended on either side). */

@@ -92,6 +92,36 @@ describe("getCurrentPrice", () => {
     expect(price.discountPercent).toBe(23);
   });
 
+  it("rounds the percent off down, so a paid course never shows 100% off", () => {
+    const price = getCurrentPrice(
+      { ...base, price_usd: 200, discount_price_usd: 1 },
+      NOW
+    );
+    expect(price.usd).toBe(1);
+    expect(price.discountPercent).toBe(99);
+  });
+
+  it("shows 100% off only when the discount price is 0", () => {
+    const price = getCurrentPrice({ ...base, discount_price_usd: 0 }, NOW);
+    expect(price.usd).toBe(0);
+    expect(price.discountPercent).toBe(100);
+  });
+
+  it("keeps whole percents exact despite float noise", () => {
+    const price = getCurrentPrice(
+      { ...base, price_usd: 19.99, discount_price_usd: 13.99 },
+      NOW
+    );
+    // 6 / 19.99 = 30.01%
+    expect(price.discountPercent).toBe(30);
+  });
+
+  it("gives no percent for a discount under 1%", () => {
+    const price = getCurrentPrice({ ...base, discount_price_usd: 99.5 }, NOW);
+    expect(price.discountActive).toBe(true);
+    expect(price.discountPercent).toBeNull();
+  });
+
   it("ignores a discount price that is not lower than the price", () => {
     const price = getCurrentPrice({ ...base, discount_price_usd: 120 }, NOW);
     expect(price.usd).toBe(100);

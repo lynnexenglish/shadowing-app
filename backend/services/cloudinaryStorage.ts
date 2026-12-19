@@ -1,5 +1,6 @@
 import { v2 as cloudinary } from "cloudinary";
 import * as dotenv from "dotenv";
+import { VIDEO_UPLOAD_TIMEOUT_MS } from "../helpers/uploadLimits.js";
 
 if (process.env.NODE_ENV !== "production") {
   dotenv.config();
@@ -46,6 +47,9 @@ export async function uploadVideo(
         folder: "lessons", // Organize videos in a folder
         public_id: fileName, // Custom filename without extension
         overwrite: true,
+        // The SDK gives up after 60 s without a reply, too short for a
+        // large video that Cloudinary is still receiving or processing.
+        timeout: VIDEO_UPLOAD_TIMEOUT_MS,
       },
       (error, result) => {
         if (error) {

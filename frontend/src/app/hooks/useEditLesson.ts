@@ -6,6 +6,7 @@ import { mutate } from "swr";
 import { API_PATHS } from "./../constants/apiKeys";
 import { Lesson, LessonResponse, ImageResponse, VideoUploadResponse } from "@/app/Types";
 import { useSWRMutationHook } from "@/app/hooks/useSWRMutation";
+import { VIDEO_UPLOAD_TIMEOUT_MS } from "@/app/helpers/axiosFetch";
 
 export type VideoType = 'youtube' | 'cloudinary';
 export type ScriptType = 'image' | 'text';
@@ -90,6 +91,7 @@ export default function useEditLesson(
     FormData
   >(API_PATHS.UPLOAD_VIDEO, {
     method: "POST",
+    timeout: VIDEO_UPLOAD_TIMEOUT_MS,
   });
 
   function handleInputChange(e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) {
