@@ -29,6 +29,7 @@ import {
   GOLD,
   hoverLiftSx,
   INK,
+  revealOnce,
   TEXT,
   type AccentTone,
 } from "./tokens";
@@ -69,6 +70,13 @@ export function PublishedCourseCard({
     <MotionBox
       className="lift-group"
       variants={fadeUp}
+      // Published cards arrive after the API answers, which can be after the
+      // section has already played its one-time reveal. A card added then
+      // never gets "visible" from the section and stays invisible, so each
+      // card runs its own reveal instead.
+      initial="hidden"
+      whileInView="visible"
+      viewport={revealOnce}
       whileHover={reduce ? undefined : { y: -6 }}
       transition={{ type: "spring", stiffness: 320, damping: 26 }}
       sx={{

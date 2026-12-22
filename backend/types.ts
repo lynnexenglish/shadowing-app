@@ -39,6 +39,8 @@ export interface LessonWithAssignment extends Lesson {
   feedback?: string | null;
   /** The course this lesson was assigned from, if any */
   list_id?: string | null;
+  /** The lesson's place in that course, so students see the course order */
+  course_position?: number | null;
 }
 
 // Lesson with aggregated stats (for teacher dashboard)

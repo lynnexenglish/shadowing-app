@@ -225,15 +225,6 @@ export const listRepository = {
     );
   },
 
-  /** Lesson ids already in the list (used to count, and to check new ones). */
-  findLessonIds: async (listId: string) => {
-    const result = await db.query<{ lesson_id: string }>(
-      "SELECT lesson_id FROM list_lessons WHERE list_id = $1",
-      [listId]
-    );
-    return result.rows.map((row) => row.lesson_id);
-  },
-
   setLessonFreePreview: async (
     listId: string,
     lessonId: string,

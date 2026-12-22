@@ -11,9 +11,11 @@ import {
 export const lessonRepository = {
   findByStudentId: async (studentId: string) => {
     const result: QueryResult<LessonWithAssignment> = await db.query(
-      `SELECT l.*, a.status, a.completed, a.assigned_at, a.completed_at, a.audio_file, a.list_id
+      `SELECT l.*, a.status, a.completed, a.assigned_at, a.completed_at, a.audio_file, a.list_id,
+              ll.position AS course_position
        FROM lessons l
        JOIN assignments a ON l.id = a.lesson_id
+       LEFT JOIN list_lessons ll ON ll.list_id = a.list_id AND ll.lesson_id = l.id
        WHERE a.student_id = $1
        ORDER BY a.assigned_at DESC`,
       [studentId]

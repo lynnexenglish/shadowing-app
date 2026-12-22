@@ -123,17 +123,6 @@ router.patch(
     const current = await listRepository.findById(id);
     checkMergedPrices(current, settings);
 
-    // A module is a single lesson, so it cannot hold more than one
-    if (settings.package_type === "module") {
-      const lessonIds = await listRepository.findLessonIds(id);
-      if (lessonIds.length > 1) {
-        throw createError(
-          400,
-          "A module can only have one lesson. Remove lessons first, or keep it as a course."
-        );
-      }
-    }
-
     const list = await listRepository.update(id, settings);
 
     if (!list) {
@@ -193,15 +182,6 @@ router.post(
 
     if (!Array.isArray(lessonIds) || lessonIds.length === 0) {
       throw createError(400, "lessonIds array is required");
-    }
-
-    const list = await listRepository.findById(id);
-    if (list?.package_type === "module") {
-      const existing = await listRepository.findLessonIds(id);
-      const total = new Set([...existing, ...lessonIds]).size;
-      if (total > 1) {
-        throw createError(400, "A module can only have one lesson.");
-      }
     }
 
     await listRepository.addLessons(id, lessonIds);

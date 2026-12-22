@@ -6,7 +6,6 @@ import { motion, useReducedMotion } from "framer-motion";
 
 import Box from "@mui/material/Box";
 import Dialog from "@mui/material/Dialog";
-import Skeleton from "@mui/material/Skeleton";
 import IconButton from "@mui/material/IconButton";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
@@ -59,10 +58,14 @@ const META: Record<CourseKey, { icon: React.ReactNode; tone: AccentTone }> = {
 };
 
 /**
- * Hard-coded one-time courses. Shown only until the teacher publishes a course
- * from the Teacher Panel; after that, published courses replace them.
+ * The hard-coded cards: the membership and the original courses. They always
+ * show; courses published from the Teacher Panel are added after them.
  */
-const legacyCourseKeys: CourseKey[] = ["shadowing", "phrasalVerbs"];
+const fixedCourseKeys: CourseKey[] = [
+  "membership",
+  "shadowing",
+  "phrasalVerbs",
+];
 
 /** Accent colours handed out to published courses in turn. */
 const PUBLISHED_TONES: AccentTone[] = [
@@ -946,12 +949,9 @@ export default function CoursesSection() {
   const t = useTranslations("landing.courses");
   const reduce = useReducedMotion();
   const published = usePublishedCourses();
+  // Published courses are added after the original course cards, never in
+  // their place.
   const publishedCourses = published.status === "ready" ? published.data : [];
-  // Until something is published, keep showing the original course cards.
-  // If the server cannot be reached, show only the membership card rather
-  // than course prices that may be out of date.
-  const showLegacyCourses =
-    published.status === "ready" && published.data.length === 0;
 
   const membershipDetails: MembershipDetails = {
     tagline: t("membership.tagline"),
@@ -1074,10 +1074,7 @@ export default function CoursesSection() {
             alignItems: "stretch",
           }}
         >
-          {[
-            "membership" as const,
-            ...(showLegacyCourses ? legacyCourseKeys : []),
-          ].map((key) => {
+          {fixedCourseKeys.map((key) => {
             const c = course(key);
             const meta = META[key];
             return (
@@ -1110,16 +1107,6 @@ export default function CoursesSection() {
               reduce={reduce ?? false}
             />
           ))}
-
-          {published.status === "loading" &&
-            [0, 1].map((i) => (
-              <Skeleton
-                key={`course-skeleton-${i}`}
-                variant="rounded"
-                aria-hidden
-                sx={{ borderRadius: 4, minHeight: 420, height: "100%" }}
-              />
-            ))}
         </MotionBox>
       </Shell>
     </Box>

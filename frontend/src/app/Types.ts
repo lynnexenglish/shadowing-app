@@ -49,6 +49,8 @@ export interface Lesson {
   feedback: string | null;
   /** Course the lesson was assigned from (student lesson list only) */
   list_id?: string | null;
+  /** Place of the lesson in that course (student lesson list only) */
+  course_position?: number | null;
 }
 
 export interface AudioSegment {

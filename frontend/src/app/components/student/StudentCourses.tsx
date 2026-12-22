@@ -15,7 +15,7 @@ interface StudentCoursesProps {
   onSelect: (courseId: string | null) => void;
 }
 
-/** The student's courses with their cover images. Picking one filters the lessons below. */
+/** The student's courses with their cover images. Picking one shows its lessons below. */
 export default function StudentCourses({
   courses,
   selectedCourseId,
@@ -41,7 +41,7 @@ export default function StudentCourses({
         </Typography>
         {selectedCourseId && (
           <Chip
-            label={t("showAllLessons")}
+            label={t("closeCourse")}
             onClick={() => onSelect(null)}
             size="small"
             variant="outlined"

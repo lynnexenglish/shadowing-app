@@ -131,8 +131,6 @@ function ListDetailContent({ listId }: ListDetailContentProps) {
   }
 
   const existingLessonIds = list.lessons.map((l) => l.id);
-  const isModule = list.package_type === "module";
-  const moduleIsFull = isModule && list.lessons.length >= 1;
   const publicCoursePath = `/${locale}/courses/${list.id}`;
 
   return (
@@ -269,7 +267,6 @@ function ListDetailContent({ listId }: ListDetailContentProps) {
               size="small"
               onClick={() => addLessonsModal.openModal()}
               startIcon={<FiPlus size={14} />}
-              disabled={moduleIsFull}
               sx={{ textTransform: "none" }}
             >
               {t("addLessons")}
@@ -277,9 +274,9 @@ function ListDetailContent({ listId }: ListDetailContentProps) {
           </Box>
         }
       >
-        {(isModule || list.lessons.length > 0) && (
+        {list.lessons.length > 0 && (
           <Alert severity="info" sx={{ mb: 2 }}>
-            {isModule ? tForm("moduleOneLessonHint") : tForm("freePreviewHint")}
+            {tForm("freePreviewHint")}
           </Alert>
         )}
         {list.lessons.length === 0 ? (
@@ -476,7 +473,6 @@ function ListDetailContent({ listId }: ListDetailContentProps) {
         onClose={() => addLessonsModal.closeModal()}
         listId={listId}
         existingLessonIds={existingLessonIds}
-        maxSelectable={isModule ? Math.max(0, 1 - list.lessons.length) : undefined}
       />
 
       {assignLesson && (
