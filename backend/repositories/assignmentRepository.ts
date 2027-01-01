@@ -244,6 +244,10 @@ export const assignmentRepository = {
     }));
   },
 
+  /**
+   * Give a student every lesson in a course. Lessons the student already had
+   * on their own move into the course, keeping their progress.
+   */
   bulkAssignFromList: async (
     studentId: string,
     listId: string,
@@ -253,7 +257,9 @@ export const assignmentRepository = {
       `INSERT INTO assignments (student_id, lesson_id, assigned_by, status, list_id)
        SELECT $1, ll.lesson_id, $2, 'new', $3
        FROM list_lessons ll WHERE ll.list_id = $3
-       ON CONFLICT (student_id, lesson_id) DO NOTHING`,
+       ON CONFLICT (student_id, lesson_id)
+       DO UPDATE SET list_id = EXCLUDED.list_id
+       WHERE assignments.list_id IS NULL`,
       [studentId, assignedBy, listId]
     );
     return result.rowCount || 0;

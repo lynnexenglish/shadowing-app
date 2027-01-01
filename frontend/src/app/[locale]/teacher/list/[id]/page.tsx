@@ -109,6 +109,7 @@ function ListDetailContent({ listId }: ListDetailContentProps) {
       await api.delete(API_PATHS.LIST_REMOVE_LESSON(listId, lesson.id));
       mutate(API_PATHS.LIST(listId));
       mutate(API_PATHS.ALL_LISTS);
+      mutate(API_PATHS.STUDENTS_WITH_LESSONS);
     } finally {
       setRemovingLessonId(null);
     }

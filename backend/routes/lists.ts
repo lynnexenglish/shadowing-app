@@ -184,7 +184,7 @@ router.post(
       throw createError(400, "lessonIds array is required");
     }
 
-    await listRepository.addLessons(id, lessonIds);
+    await listRepository.addLessons(id, lessonIds, teacherId);
 
     // Return updated list with lessons
     const updated = await listRepository.findByIdWithLessons(id);

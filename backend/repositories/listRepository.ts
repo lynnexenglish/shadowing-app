@@ -195,7 +195,16 @@ export const listRepository = {
     await db.query("DELETE FROM lists WHERE id = $1", [listId]);
   },
 
-  addLessons: async (listId: string, lessonIds: string[]) => {
+  /**
+   * Add lessons to the end of a course. Students who already have the course
+   * get the new lessons too, inside the course. If a student already had one
+   * of them on its own, it moves into the course.
+   */
+  addLessons: async (
+    listId: string,
+    lessonIds: string[],
+    assignedBy: string
+  ) => {
     if (lessonIds.length === 0) return;
 
     // Get current max position
@@ -209,18 +218,41 @@ export const listRepository = {
     const values = lessonIds
       .map((_, i) => `($1, $${i + 2}, ${nextPos + i})`)
       .join(", ");
+    const assignedByParam = `$${lessonIds.length + 2}`;
 
+    // One statement, so the course and the students' lessons stay in step.
     await db.query(
-      `INSERT INTO list_lessons (list_id, lesson_id, position)
-       VALUES ${values}
-       ON CONFLICT (list_id, lesson_id) DO NOTHING`,
-      [listId, ...lessonIds]
+      `WITH added AS (
+         INSERT INTO list_lessons (list_id, lesson_id, position)
+         VALUES ${values}
+         ON CONFLICT (list_id, lesson_id) DO NOTHING
+         RETURNING lesson_id
+       ),
+       course_students AS (
+         SELECT DISTINCT student_id FROM assignments WHERE list_id = $1
+       )
+       INSERT INTO assignments (student_id, lesson_id, assigned_by, status, list_id)
+       SELECT cs.student_id, added.lesson_id, ${assignedByParam}, 'new', $1
+       FROM course_students cs CROSS JOIN added
+       ON CONFLICT (student_id, lesson_id)
+       DO UPDATE SET list_id = EXCLUDED.list_id
+       WHERE assignments.list_id IS NULL`,
+      [listId, ...lessonIds, assignedBy]
     );
   },
 
+  /**
+   * Take a lesson out of a course. Students keep the lesson and their work on
+   * it; it just shows as a lesson of its own instead of inside the course.
+   */
   removeLesson: async (listId: string, lessonId: string) => {
     await db.query(
-      "DELETE FROM list_lessons WHERE list_id = $1 AND lesson_id = $2",
+      `WITH removed AS (
+         DELETE FROM list_lessons WHERE list_id = $1 AND lesson_id = $2
+         RETURNING lesson_id
+       )
+       UPDATE assignments SET list_id = NULL
+       WHERE list_id = $1 AND lesson_id IN (SELECT lesson_id FROM removed)`,
       [listId, lessonId]
     );
   },

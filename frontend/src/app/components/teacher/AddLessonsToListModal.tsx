@@ -83,6 +83,8 @@ export default function AddLessonsToListModal({
       await trigger({ lessonIds: selectedLessons });
       mutate(API_PATHS.LIST(listId));
       mutate(API_PATHS.ALL_LISTS);
+      // Students who have this course get the new lessons too.
+      mutate(API_PATHS.STUDENTS_WITH_LESSONS);
       onClose();
     } catch (err) {
       setError(err instanceof Error ? err.message : tErrors("failedToSave"));
